@@ -1,151 +1,142 @@
-/* ==============================================
-   SYBASE ASE 16 - UAT DUPLICATE PURGE
-   Table: ASHS_AUDIT_TABLE
-   Key: AUD_IDEN_CD
+/* UAT ONLY - ASHS_AUDIT_TABLE overnight cleanup */
 
-   Keep one row per ID
-   Process existing #BATCH_IDS
-   Commit on success / rollback on failure
-   ============================================== */
-
-declare @ID int
+declare @ID numeric(10,0)
+declare @LAST_ID numeric(10,0)
 declare @CNT int
-declare @TO_DELETE int
 declare @AFTER int
+declare @TO_DELETE int
 declare @SQL varchar(1000)
-declare @DELETED int
-declare @ACTUAL_DELETED int
-declare @DELETE_ERROR int
-declare @ERROR_COUNT int
-declare @PROCESSED int
-declare @EXPECTED_IDS int
+declare @ERR int
+declare @BATCH_COUNT int
+declare @BATCH_DELETED int
+declare @TOTAL_PROCESSED int
+declare @TOTAL_DELETED int
+declare @BATCH_NUMBER int
 declare @START_TIME datetime
+declare @STOP_TIME datetime
+declare @FAILED int
 
-/* Initialize */
-
-select @DELETED = 0,
-       @ERROR_COUNT = 0,
-       @PROCESSED = 0,
-       @START_TIME = getdate()
-
-/* Safety checks before starting */
+select @START_TIME = getdate(),
+       @STOP_TIME = dateadd(hour, 6, getdate()),
+       @LAST_ID = null,
+       @TOTAL_PROCESSED = 0,
+       @TOTAL_DELETED = 0,
+       @BATCH_NUMBER = 0,
+       @FAILED = 0
 
 if @@trancount != 0
 begin
-    print 'ABORTED: An existing transaction is open'
+    print 'ABORTED: Existing transaction is open'
     return
 end
 
-select @EXPECTED_IDS = count(*)
-from #BATCH_IDS
-
-if @EXPECTED_IDS != 100
+if object_id('tempdb..#DUP_IDS') is null
 begin
-    print 'ABORTED: #BATCH_IDS must contain exactly 100 IDs'
+    print 'ABORTED: #DUP_IDS is not available in this session'
     return
 end
 
-/* Begin purge */
+print 'START: Overnight cleanup'
 
-begin transaction
-
-select @ID = min(AUD_IDEN_CD)
-from #BATCH_IDS
-
-while @ID is not null
+while getdate() < @STOP_TIME and @FAILED = 0
 begin
+    select @BATCH_COUNT = 0,
+           @BATCH_DELETED = 0
 
-    /* Count rows before deletion */
+    begin transaction
 
-    select @CNT = count(*)
-    from ASHS_AUDIT_TABLE
-    where AUD_IDEN_CD = @ID
-
-    if @CNT < 1
+    while @BATCH_COUNT < 10 and @FAILED = 0
     begin
-        select @ERROR_COUNT = @ERROR_COUNT + 1
-        break
-    end
+        select @ID = min(AUD_IDEN_CD)
+        from #DUP_IDS
+        where @LAST_ID is null
+           or AUD_IDEN_CD > @LAST_ID
 
-    select @TO_DELETE = @CNT - 1
+        if @ID is null
+            break
 
-    if @TO_DELETE > 0
-    begin
+        select @CNT = count(*)
+        from ASHS_AUDIT_TABLE
+        where AUD_IDEN_CD = @ID
 
-        /* Dynamic SQL: DELETE TOP N */
+        select @ERR = @@error
 
-        select @SQL =
-            'delete top ' +
-            convert(varchar(20), @TO_DELETE) +
-            ' from ASHS_AUDIT_TABLE where AUD_IDEN_CD = ' +
-            convert(varchar(20), @ID)
-
-        exec(@SQL)
-
-        select @DELETE_ERROR = @@error
-
-        if @DELETE_ERROR != 0
+        if @ERR != 0 or @CNT < 1
         begin
-            select @ERROR_COUNT = @ERROR_COUNT + 1
+            select @FAILED = 1
             break
         end
 
+        select @TO_DELETE = @CNT - 1
+
+        if @TO_DELETE > 0
+        begin
+            select @SQL =
+                'delete top ' +
+                convert(varchar(20), @TO_DELETE) +
+                ' from ASHS_AUDIT_TABLE where AUD_IDEN_CD = ' +
+                convert(varchar(20), @ID)
+
+            exec (@SQL)
+
+            select @ERR = @@error
+
+            if @ERR != 0
+            begin
+                select @FAILED = 1
+                break
+            end
+        end
+
+        select @AFTER = count(*)
+        from ASHS_AUDIT_TABLE
+        where AUD_IDEN_CD = @ID
+
+        select @ERR = @@error
+
+        if @ERR != 0 or @AFTER != 1
+        begin
+            select @FAILED = 1
+            break
+        end
+
+        select @BATCH_DELETED = @BATCH_DELETED + @TO_DELETE,
+               @BATCH_COUNT = @BATCH_COUNT + 1,
+               @LAST_ID = @ID
     end
 
-    /* Verify remaining rows */
-
-    select @AFTER = count(*)
-    from ASHS_AUDIT_TABLE
-    where AUD_IDEN_CD = @ID
-
-    if @AFTER != 1
+    if @FAILED = 1
     begin
-        select @ERROR_COUNT = @ERROR_COUNT + 1
+        rollback transaction
+        print 'FAILED: Current batch rolled back'
         break
     end
 
-    /* Update counters */
-
-    select @DELETED = @DELETED + @TO_DELETE
-    select @PROCESSED = @PROCESSED + 1
-
-    /* Progress reporting */
-
-    if @PROCESSED % 10 = 0
+    if @BATCH_COUNT = 0
     begin
-        print 'Processed IDs: %1!', @PROCESSED
-        print 'Elapsed seconds: %1!',
-              datediff(second, @START_TIME, getdate())
+        rollback transaction
+        print 'FINISHED: No more IDs'
+        break
     end
 
-    /* Next ID */
-
-    select @ID = min(AUD_IDEN_CD)
-    from #BATCH_IDS
-    where AUD_IDEN_CD > @ID
-
-end
-
-/* Final transaction decision */
-
-if @ERROR_COUNT = 0 and @PROCESSED = @EXPECTED_IDS
-begin
     commit transaction
-    print 'SUCCESS: Batch committed'
-end
-else
-begin
-    rollback transaction
-    print 'FAILED: Batch rolled back'
-end
 
-/* Final report */
+    select @BATCH_NUMBER = @BATCH_NUMBER + 1,
+           @TOTAL_PROCESSED = @TOTAL_PROCESSED + @BATCH_COUNT,
+           @TOTAL_DELETED = @TOTAL_DELETED + @BATCH_DELETED
+
+    print 'COMMITTED batch %1!, IDs %2!, deleted %3!',
+          @BATCH_NUMBER, @BATCH_COUNT, @BATCH_DELETED
+
+    print 'TOTAL: IDs %1!, rows deleted %2!',
+          @TOTAL_PROCESSED, @TOTAL_DELETED
+end
 
 select
-    @EXPECTED_IDS as EXPECTED_IDS,
-    @PROCESSED as PROCESSED_IDS,
-    @DELETED as TOTAL_DELETED,
-    @ERROR_COUNT as ERROR_COUNT,
-    datediff(second, @START_TIME, getdate()) as ELAPSED_SECONDS
-
-select @@trancount as OPEN_TRANSACTIONS
+    @START_TIME as START_TIME,
+    getdate() as END_TIME,
+    @BATCH_NUMBER as COMMITTED_BATCHES,
+    @TOTAL_PROCESSED as PROCESSED_IDS,
+    @TOTAL_DELETED as TOTAL_DELETED,
+    @FAILED as FAILED,
+    @@trancount as OPEN_TRANSACTIONS
