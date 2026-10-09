@@ -1,52 +1,104 @@
-declare @batch int
-declare @deleted int
+declare @id numeric(10,0)
+declare @cnt int
+declare @chunk int
+declare @sql varchar(500)
 declare @err int
-declare @total int
-declare @start datetime
-declare @elapsed int
+declare @processed int
 declare @failed int
 
-select @batch = 1,
-       @total = 0,
+select @processed = 0,
        @failed = 0
 
-while @batch <= 10 and @failed = 0
+/* List of IDs that currently have duplicates */
+select AUD_IDEN_CD
+into #DUPS
+from dbo.ASHS_AUDIT_TABLE
+group by AUD_IDEN_CD
+having count(*) > 1
+
+
+while exists (select 1 from #DUPS)
+  and @failed = 0
 begin
-    select @start = getdate()
 
-    begin transaction
+    /* Get one duplicated ID */
+    set rowcount 1
 
-    delete top 10000
+    select @id = AUD_IDEN_CD
+    from #DUPS
+    order by AUD_IDEN_CD
+
+    set rowcount 0
+
+
+    /* Check how many rows currently exist for this ID */
+    select @cnt = count(*)
     from dbo.ASHS_AUDIT_TABLE
-    where AUD_UPDT_DT >= '20110101'
-      and AUD_UPDT_DT < '20120101'
+    where AUD_IDEN_CD = @id
 
-    select @deleted = @@rowcount,
-           @err = @@error
 
-    if @err != 0
+    /* Delete everything except ONE row */
+    while @cnt > 1
+      and @failed = 0
     begin
-        rollback transaction
-        select @failed = 1
-        print 'ERROR: Batch rolled back'
-        break
+
+        if @cnt - 1 > 10000
+            select @chunk = 10000
+        else
+            select @chunk = @cnt - 1
+
+
+        select @sql =
+            'delete top ' +
+            convert(varchar(20), @chunk) +
+            ' from dbo.ASHS_AUDIT_TABLE ' +
+            'where AUD_IDEN_CD = ' +
+            convert(varchar(20), @id)
+
+
+        begin transaction
+
+        exec (@sql)
+
+        select @err = @@error
+
+        if @err != 0
+        begin
+            rollback transaction
+            select @failed = 1
+            print 'ERROR - transaction rolled back'
+        end
+        else
+        begin
+            commit transaction
+        end
+
+
+        if @failed = 0
+        begin
+            select @cnt = count(*)
+            from dbo.ASHS_AUDIT_TABLE
+            where AUD_IDEN_CD = @id
+        end
+
     end
 
-    commit transaction
 
-    select @elapsed = datediff(ss, @start, getdate()),
-           @total = @total + @deleted
+    if @failed = 0
+    begin
+        delete from #DUPS
+        where AUD_IDEN_CD = @id
 
-    print 'Batch %1!: deleted %2! rows in %3! seconds',
-          @batch, @deleted, @elapsed
+        select @processed = @processed + 1
 
-    if @deleted = 0
-        break
+        if @processed % 100 = 0
+            print 'Processed %1! duplicate IDs', @processed
+    end
 
-    select @batch = @batch + 1
 end
 
+
 select
-    @total as TOTAL_DELETED,
+    @processed as IDS_PROCESSED,
     @failed as FAILED,
     @@trancount as OPEN_TRANSACTIONS
