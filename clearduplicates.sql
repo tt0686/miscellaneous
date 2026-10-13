@@ -1,51 +1,48 @@
-declare @batch int
-declare @deleted int
-declare @err int
-declare @total int
-declare @start datetime
-declare @elapsed int
-declare @failed int
+DECLARE @dbid       INT
+DECLARE @data_total NUMERIC(20,2)
+DECLARE @data_free  NUMERIC(20,2)
+DECLARE @log_total  NUMERIC(20,2)
+DECLARE @log_free   NUMERIC(20,2)
 
-select @batch = 1,
-       @total = 0,
-       @failed = 0
+SELECT @dbid = db_id('tempdb')
 
-while @batch <= 10 and @failed = 0
-begin
+/* DATA */
+SELECT
+    @data_total =
+        SUM(u.size) / (POWER(2,20) / @@maxpagesize),
 
-    select @start = getdate()
+    @data_free =
+        SUM(curunreservedpgs(u.dbid, u.lstart, u.unreservedpgs))
+        / (POWER(2,20) / @@maxpagesize)
+FROM master..sysusages u
+WHERE u.dbid = @dbid
+  AND (u.segmap & 4) = 0
 
-    begin transaction
+/* TRANSACTION LOG */
+SELECT
+    @log_total =
+        SUM(u.size) / 512.0 * (@@maxpagesize / @@pagesize),
 
-    delete top 10000
-    from dbo.ASHS_AUDIT_TABLE
-    where AUD_UPDT_DT < '20190101'
+    @log_free =
+        lct_admin('logsegment_freepages', @dbid)
+        / 512.0 * (@@maxpagesize / @@pagesize)
+FROM master..sysusages u
+WHERE u.dbid = @dbid
+  AND (u.segmap & 4) != 0
 
-    select @deleted = @@rowcount,
-           @err = @@error
+/* FINAL RESULT */
+SELECT
+    @@servername AS INSTANCE,
+    'tempdb' AS DB_NAME,
 
-    if @err != 0
-    begin
-        rollback transaction
-        select @failed = 1
-        print 'ERROR: Batch rolled back'
-        break
-    end
+    @data_total AS DATA_MB,
+    @data_total - @data_free AS DATA_USED_MB,
+    ((@data_total - @data_free) * 100.0)
+        / @data_total AS DATA_PERCENT,
 
-    commit transaction
+    @log_total AS LOG_MB,
+    @log_total - @log_free AS LOG_USED_MB,
+    ((@log_total - @log_free) * 100.0)
+        / @log_total AS LOG_PERCENT,
 
-    select @elapsed = datediff(ss, @start, getdate()),
-           @total = @total + @deleted
-
-    print 'Batch %1!: deleted %2! rows in %3! seconds',
-          @batch, @deleted, @elapsed
-
-    if @deleted = 0
-        break
-
-    select @batch = @batch + 1
-end
-
-select @total as TOTAL_DELETED,
-       @failed as FAILED,
-       @@trancount as OPEN_TRANSACTIONS
+    @data_total + @log_total AS TOTAL_MB
