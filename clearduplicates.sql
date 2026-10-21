@@ -1,66 +1,34 @@
-DECLARE @dbid       INT
-DECLARE @data_total FLOAT
-DECLARE @data_free  FLOAT
-DECLARE @log_total  FLOAT
-DECLARE @log_free   FLOAT
+UPDATE ASHS_SHORT_POS
+SET
+    curr.SP_REASON_CD = prev.SP_REASON_CD,
+    curr.SP_CDC_COM = prev.SP_CDC_COM,
+    curr.SP_USER_ID_POS_SAVE_REASON =
+        prev.SP_USER_ID_POS_SAVE_REASON,
+    curr.SP_MODI_DT = GETDATE()
 
-SELECT @dbid = db_id('tempdb')
+FROM ASHS_SHORT_POS curr
+INNER JOIN ASHS_SHORT_POS prev
+    ON curr.SEC_IDEN_CD = prev.SEC_IDEN_CD
+   AND curr.SA_IDEN_CD = prev.SA_IDEN_CD
+   AND curr.SP_SHA_IDEN_CD = prev.SP_SHA_IDEN_CD
+   AND curr.SP_QTY_MNT = prev.SP_QTY_MNT
 
-/* ---------- DATA SPACE ---------- */
+WHERE
+    -- Current position
+    curr.SP_IDEN_CONST_CD = @idenConstCd_num
+    AND curr.SP_SHA_IDEN_CD = @shaIdenCd_num
 
-SELECT
-    @data_total =
-        CONVERT(FLOAT, SUM(u.size))
-        * @@maxpagesize / 1048576.0,
+    -- Previous working day
+    AND DATEDIFF(dd, prev.SP_CREA_DT, @spCreaDt) =
+        CASE
+            WHEN DATENAME(dw, @spCreaDt) = 'Monday'
+                THEN 3
+            ELSE 1
+        END
 
-    @data_free =
-        CONVERT(FLOAT,
-            SUM(curunreservedpgs(
-                u.dbid,
-                u.lstart,
-                u.unreservedpgs
-            ))
-        ) * @@maxpagesize / 1048576.0
-FROM master..sysusages u
-WHERE u.dbid = @dbid
-  AND u.segmap <> 4
+    -- Previous position
+    AND prev.SP_SHORT_DUR >= 1
 
-
-/* ---------- TRANSACTION LOG ---------- */
-
-SELECT
-    @log_total =
-        SUM(u.size) / 512.0
-        * (@@maxpagesize / @@pagesize)
-FROM master..sysusages u
-WHERE u.dbid = @dbid
-  AND (u.segmap & 4) != 0
-
-SELECT
-    @log_free =
-        lct_admin('logsegment_freepages', @dbid)
-        / 512.0
-        * (@@maxpagesize / @@pagesize)
-
-
-/* ---------- FINAL RESULT ---------- */
-
-SELECT
-    @@servername AS INSTANCE,
-    'tempdb' AS DB_NAME,
-
-    CONVERT(NUMERIC(12,2), @data_total) AS DATA_MB,
-    CONVERT(NUMERIC(12,2), @data_total - @data_free) AS DATA_USED_MB,
-    CONVERT(NUMERIC(8,2),
-        ((@data_total - @data_free) * 100.0) / @data_total
-    ) AS DATA_PERCENT,
-
-    CONVERT(NUMERIC(12,2), @log_total) AS LOG_MB,
-    CONVERT(NUMERIC(12,2), @log_total - @log_free) AS LOG_USED_MB,
-    CONVERT(NUMERIC(8,2),
-        ((@log_total - @log_free) * 100.0) / @log_total
-    ) AS LOG_PERCENT,
-
-    CONVERT(NUMERIC(12,2),
-        @data_total + @log_total
-    ) AS TOTAL_MB
+    -- Only copy if both values exist
+    AND prev.SP_REASON_CD IS NOT NULL
+    AND prev.SP_CDC_COM IS NOT NULL
