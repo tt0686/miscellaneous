@@ -1,24 +1,33 @@
-UPDATE ASHS_SHORT_POS
+UPDATE dbo.ASHS_SHORT_POS
 SET
-    curr.SP_REASON_CD = prev.SP_REASON_CD,
-    curr.SP_CDC_COM = prev.SP_CDC_COM,
-    curr.SP_USER_ID_POS_SAVE_REASON =
+    SP_REASON_CD = prev.SP_REASON_CD,
+    SP_CDC_COM = prev.SP_CDC_COM,
+    SP_USER_ID_POS_SAVE_REASON =
         prev.SP_USER_ID_POS_SAVE_REASON,
-    curr.SP_MODI_DT = GETDATE()
+    SP_MODI_DT = GETDATE(),
 
-FROM ASHS_SHORT_POS curr
-INNER JOIN ASHS_SHORT_POS prev
-    ON curr.SEC_IDEN_CD = prev.SEC_IDEN_CD
-   AND curr.SA_IDEN_CD = prev.SA_IDEN_CD
-   AND curr.SP_SHA_IDEN_CD = prev.SP_SHA_IDEN_CD
-   AND curr.SP_QTY_MNT = prev.SP_QTY_MNT
+    SP_CLE_CD = (
+          dbo.ASHS_SHORT_POS.SP_DE_CD
+        + dbo.ASHS_SHORT_POS.SP_NDC_CD
+        + dbo.ASHS_SHORT_POS.SP_TU_CD
+        + dbo.ASHS_SHORT_POS.SP_DET_CD
+        + dbo.ASHS_SHORT_POS.SP_REST_CD
+        + dbo.ASHS_SHORT_POS.SP_REAL_FLAG
+        + prev.SP_REASON_CD
+        + dbo.ASHS_SHORT_POS.SP_CNT_PARTY_CD
+    )
+
+FROM dbo.ASHS_SHORT_POS
+INNER JOIN dbo.ASHS_SHORT_POS prev
+    ON dbo.ASHS_SHORT_POS.SEC_IDEN_CD = prev.SEC_IDEN_CD
+   AND dbo.ASHS_SHORT_POS.SA_IDEN_CD = prev.SA_IDEN_CD
+   AND dbo.ASHS_SHORT_POS.SP_SHA_IDEN_CD = prev.SP_SHA_IDEN_CD
+   AND dbo.ASHS_SHORT_POS.SP_QTY_MNT = prev.SP_QTY_MNT
 
 WHERE
-    -- Current position
-    curr.SP_IDEN_CONST_CD = @idenConstCd_num
-    AND curr.SP_SHA_IDEN_CD = @shaIdenCd_num
+    dbo.ASHS_SHORT_POS.SP_IDEN_CONST_CD = @idenConstCd_num
+    AND dbo.ASHS_SHORT_POS.SP_SHA_IDEN_CD = @shaIdenCd_num
 
-    -- Previous working day
     AND DATEDIFF(dd, prev.SP_CREA_DT, @spCreaDt) =
         CASE
             WHEN DATENAME(dw, @spCreaDt) = 'Monday'
@@ -26,9 +35,6 @@ WHERE
             ELSE 1
         END
 
-    -- Previous position
     AND prev.SP_SHORT_DUR >= 1
-
-    -- Only copy if both values exist
     AND prev.SP_REASON_CD IS NOT NULL
     AND prev.SP_CDC_COM IS NOT NULL
