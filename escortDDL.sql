@@ -1,97 +1,68 @@
 
-/* =============================================
-   RECALCULATE SHORT ACCOUNT STATUS
-   ============================================= */
+/* ==============================================
+   COPY SHORT ACCOUNT FOR TESTING
+   ============================================== */
 
-/* Replace with actual SHS database status codes */
-SELECT
-    @asStatusNotTreated = 'REPLACE_NOT_TREATED',
-    @asStatusPartially  = 'REPLACE_PARTIALLY',
-    @asStatusTreated    = 'REPLACE_TREATED',
-    @asNotValidated     = 'REPLACE_NOT_VALIDATED'
+DECLARE @newShaId   numeric(18,0)
+DECLARE @keyrange   int
+DECLARE @errorcode  int
+DECLARE @sqlError   int
+DECLARE @rows       int
 
-/* Identify the account of the current position */
-SELECT @asShaId = SP_SHA_IDEN_CD
-FROM dbo.ASHS_SHORT_POS
-WHERE SP_IDEN_CONST_CD = @idenConstCd_num
+/* 1. Copy original account to temporary table */
+SELECT *
+INTO #ShortAccCopy
+FROM dbo.ASHS_SHORT_ACC
+WHERE SHA_IDEN_CD = 948745
 
-IF @asShaId IS NULL
-BEGIN
-    RAISERROR 40001
-        'Short account not found for current position'
-    RETURN 99
-END
+/* 2. Generate a new account identifier */
+SELECT @keyrange = 1
 
-/* Count all positions and treated positions */
-SELECT
-    @asTotal = COUNT(*),
+EXEC dbo.f_get_iden_p
+    'ASHS_SHORT_ACC',
+    @keyrange,
+    @newShaId OUTPUT,
+    @errorcode OUTPUT
 
-    @asTreated = ISNULL(SUM(
-        CASE
-            WHEN p.SP_REASON_CD IS NOT NULL
-             AND LTRIM(RTRIM(p.SP_REASON_CD))
-                 NOT IN ('', '0', '000')
-            THEN 1
-            ELSE 0
-        END
-    ), 0)
-
-FROM dbo.ASHS_SHORT_POS p
-WHERE p.SP_SHA_IDEN_CD = @asShaId
-
-
-/* Count reassigned positions that are not treated */
-SELECT @asReassigned = COUNT(DISTINCT p.SP_IDEN_CONST_CD)
-FROM dbo.ASHS_SHORT_POS p
-INNER JOIN dbo.ASHS_SEC_ACC sa
-    ON p.SP_SA_IDEN_CD = sa.SA_IDEN_CD
-WHERE p.SP_SHA_IDEN_CD = @asShaId
-  AND (
-      p.SP_REASON_CD IS NULL
-      OR LTRIM(RTRIM(p.SP_REASON_CD))
-         IN ('', '0', '000')
-  )
-  AND p.REAFFECT_SECTOR IS NOT NULL
-  AND LTRIM(RTRIM(p.REAFFECT_SECTOR)) <> ''
-  AND sa.SA_SECTOR_CD IS NOT NULL
-  AND UPPER(p.REAFFECT_SECTOR) <> UPPER(sa.SA_SECTOR_CD)
-  AND p.SP_VAL_STATUS = @asNotValidated
-
-
-/* Determine the new account status */
-IF @asTotal > 0
+/* 3. Proceed only if identifier generation succeeds */
+IF @errorcode = 0 AND @newShaId IS NOT NULL
 BEGIN
 
-    IF @asTreated = @asTotal
+    /* 4. Change the three requested columns */
+    UPDATE #ShortAccCopy
+    SET
+        SHA_IDEN_CD = @newShaId,
+        SHA_CREA_DT = DATEADD(day,
+                            DATEDIFF(day, '19000101', GETDATE()),
+                            '19000101'),
+        SHA_ST_CD = '0'
+
+    /* 5. Insert copied account */
+    BEGIN TRAN
+
+    INSERT INTO dbo.ASHS_SHORT_ACC
+    SELECT *
+    FROM #ShortAccCopy
+
+    SELECT
+        @sqlError = @@error,
+        @rows = @@rowcount
+
+    IF @sqlError = 0 AND @rows = 1
     BEGIN
-        SELECT @asNewStatus = @asStatusTreated
-    END
-    ELSE IF @asTreated = 0
-        AND @asReassigned = 0
-    BEGIN
-        SELECT @asNewStatus = @asStatusNotTreated
+        COMMIT TRAN
+
+        SELECT @newShaId AS NewShortAccountId
     END
     ELSE
     BEGIN
-        SELECT @asNewStatus = @asStatusPartially
+        ROLLBACK TRAN
+        PRINT 'Error inserting copied short account'
     END
-
-    /* Update short account */
-    UPDATE dbo.ASHS_SHORT_ACC
-    SET SHA_ST_CD = @asNewStatus
-    WHERE SHA_IDEN_CD = @asShaId
-
-    SELECT @asSqlError = @@error
-
-    IF @asSqlError <> 0
-    BEGIN
-        RAISERROR 40001
-            'Error updating short account status'
-        RETURN 99
-    END
-
+END
+ELSE
+BEGIN
+    PRINT 'Error generating new identifier'
 END
 
-/* =============================================
-   END SHORT ACCOUNT STATUS RECALCULATION
-   ============================================= */
+DROP TABLE #ShortAccCopy
