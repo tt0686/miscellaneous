@@ -1,6 +1,15 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+rem Periodically mine only Claude Code conversations from the two known SHS paths.
+rem Run under the current Windows user; no administrator privileges required.
+rem Do not run this file on a machine where these transcripts are not approved for indexing.
+
+set "MEM=%APPDATA%\Python\Python312\Scripts\mempalace.exe"
+set "PROJECTS=%USERPROFILE%\.claude\projects"
 set "LOG_DIR=%LOCALAPPDATA%\MemPalace"
 set "LOG=%LOG_DIR%\shs-claude-mining-last.log"
 set "P1=%PROJECTS%\C--Users-%USERNAME%-Software-Development-Short-SHS-Software-Components-Code-shs-war"
+set "P2=%PROJECTS%\C--Users-%USERNAME%-Software-Development-Short-SHS"
 
 if not exist "%LOG_DIR%" mkdir "%LOG_DIR%" >nul 2>&1
 if not exist "%LOG_DIR%" exit /b 3
@@ -23,6 +32,16 @@ if exist "%P1%\" (
   if errorlevel 1 set "FAILED=1"
 ) else (
   >> "%LOG%" echo WARNING: SHS code-project transcript folder not found.
+)
+
+if exist "%P2%\" (
+  set "FOUND=1"
+  >> "%LOG%" echo.
+  >> "%LOG%" echo Mining SHS root-project transcripts...
+  "%MEM%" mine "%P2%" --mode convos --extract general --wing shs_war --agent claude >> "%LOG%" 2>&1
+  if errorlevel 1 set "FAILED=1"
+) else (
+  >> "%LOG%" echo WARNING: SHS root-project transcript folder not found.
 )
 
 if "%FOUND%"=="0" (
