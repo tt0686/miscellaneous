@@ -1,53 +1,35 @@
+set "LOG_DIR=%LOCALAPPDATA%\MemPalace"
+set "LOG=%LOG_DIR%\shs-claude-mining-last.log"
+set "P1=%PROJECTS%\C--Users-%USERNAME%-Software-Development-Short-SHS-Software-Components-Code-shs-war"
 
-{
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "C:\\Users\\b55571\\AppData\\Roaming\\Python\\Python312\\Scripts\\mempalace.exe",
-            "args": [
-              "hook", "run",
-              "--hook", "stop",
-              "--harness", "claude-code"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "C:\\Users\\b55571\\AppData\\Roaming\\Python\\Python312\\Scripts\\mempalace.exe",
-            "args": [
-              "hook", "run",
-              "--hook", "precompact",
-              "--harness", "claude-code"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "C:\\Users\\b55571\\AppData\\Roaming\\Python\\Python312\\Scripts\\mempalace.exe",
-            "args": [
-              "hook", "run",
-              "--hook", "session-end",
-              "--harness", "claude-code"
-            ],
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  }
-}
+if not exist "%LOG_DIR%" mkdir "%LOG_DIR%" >nul 2>&1
+if not exist "%LOG_DIR%" exit /b 3
+
+> "%LOG%" echo SHS MemPalace mining started: %DATE% %TIME%
+>> "%LOG%" echo Wing: shs_war ; Claude Code transcripts only
+
+if not exist "%MEM%" (
+  >> "%LOG%" echo ERROR: MemPalace executable missing: "%MEM%"
+  exit /b 2
+)
+
+set "FAILED=0"
+set "FOUND=0"
+if exist "%P1%\" (
+  set "FOUND=1"
+  >> "%LOG%" echo.
+  >> "%LOG%" echo Mining SHS code-project transcripts...
+  "%MEM%" mine "%P1%" --mode convos --extract general --wing shs_war --agent claude >> "%LOG%" 2>&1
+  if errorlevel 1 set "FAILED=1"
+) else (
+  >> "%LOG%" echo WARNING: SHS code-project transcript folder not found.
+)
+
+if "%FOUND%"=="0" (
+  >> "%LOG%" echo ERROR: Neither expected SHS project transcript folder exists.
+  set "FAILED=2"
+)
+>> "%LOG%" echo.
+>> "%LOG%" echo Finished: %DATE% %TIME%
+>> "%LOG%" echo Result code: %FAILED%
+exit /b %FAILED%
