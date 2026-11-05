@@ -1,54 +1,24 @@
-@echo off
-setlocal EnableExtensions DisableDelayedExpansion
-rem Periodically mine only Claude Code conversations from the two known SHS paths.
-rem Run under the current Windows user; no administrator privileges required.
-rem Do not run this file on a machine where these transcripts are not approved for indexing.
+Analyze the changes made in the SHS R26.1 branch compared with origin/master.
 
-set "MEM=%APPDATA%\Python\Python312\Scripts\mempalace.exe"
-set "PROJECTS=%USERPROFILE%\.claude\projects"
-set "LOG_DIR=%LOCALAPPDATA%\MemPalace"
-set "LOG=%LOG_DIR%\shs-claude-mining-last.log"
-set "P1=%PROJECTS%\C--Users-%USERNAME%-Software-Development-Short-SHS-Software-Components-Code-shs-war"
-set "P2=%PROJECTS%\C--Users-%USERNAME%-Software-Development-Short-SHS"
+Focus particularly on:
+- ShortPositionManager.java: the removed condition and restoration of the historical recommended-reason logic.
+- AdminBuilder.java: the SonarQube compliance correction.
 
-if not exist "%LOG_DIR%" mkdir "%LOG_DIR%" >nul 2>&1
-if not exist "%LOG_DIR%" exit /b 3
+Your objectives:
 
-> "%LOG%" echo SHS MemPalace mining started: %DATE% %TIME%
->> "%LOG%" echo Wing: shs_war ; Claude Code transcripts only
+1. Understand the existing implementation and business rules.
+2. Identify potential regressions introduced by these changes.
+3. Examine the existing testing framework and follow the project's current conventions.
+4. Create focused JUnit tests, using Mockito where appropriate, covering positive, negative, boundary, and regression scenarios.
+5. Verify that the restored historical implementation behaves as intended, including reassigned and already-treated positions.
+6. Run the relevant tests and report the results.
 
-if not exist "%MEM%" (
-  >> "%LOG%" echo ERROR: MemPalace executable missing: "%MEM%"
-  exit /b 2
-)
+Constraints:
+- Do not modify production code without approval.
+- Do not modify business rules to make tests pass.
+- Avoid tests requiring production databases or external services.
+- Reuse existing test infrastructure wherever possible.
+- Report any scenarios that cannot be tested automatically.
+- Clearly distinguish verified behavior from assumptions.
 
-set "FAILED=0"
-set "FOUND=0"
-if exist "%P1%\" (
-  set "FOUND=1"
-  >> "%LOG%" echo.
-  >> "%LOG%" echo Mining SHS code-project transcripts...
-  "%MEM%" mine "%P1%" --mode convos --extract general --wing shs_war --agent claude >> "%LOG%" 2>&1
-  if errorlevel 1 set "FAILED=1"
-) else (
-  >> "%LOG%" echo WARNING: SHS code-project transcript folder not found.
-)
-
-if exist "%P2%\" (
-  set "FOUND=1"
-  >> "%LOG%" echo.
-  >> "%LOG%" echo Mining SHS root-project transcripts...
-  "%MEM%" mine "%P2%" --mode convos --extract general --wing shs_war --agent claude >> "%LOG%" 2>&1
-  if errorlevel 1 set "FAILED=1"
-) else (
-  >> "%LOG%" echo WARNING: SHS root-project transcript folder not found.
-)
-
-if "%FOUND%"=="0" (
-  >> "%LOG%" echo ERROR: Neither expected SHS project transcript folder exists.
-  set "FAILED=2"
-)
->> "%LOG%" echo.
->> "%LOG%" echo Finished: %DATE% %TIME%
->> "%LOG%" echo Result code: %FAILED%
-exit /b %FAILED%
+Before writing tests, present a short test plan explaining which scenarios will be covered and why.
