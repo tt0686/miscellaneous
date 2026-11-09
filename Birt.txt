@@ -1,24 +1,33 @@
-Analyze the changes made in the SHS R26.1 branch compared with origin/master.
+Please investigate the Mockito mocking strategy used throughout the SHS project's test classes.
 
-Focus particularly on:
-- ShortPositionManager.java: the removed condition and restoration of the historical recommended-reason logic.
-- AdminBuilder.java: the SonarQube compliance correction.
+**Context:**
+- The project is a legacy Java application on branch R26.1.
+- Jenkins build #3 shows a datasource initialization error originating from `ShortPositionManagerAmCommentTest`.
+- The test uses `mockStatic(ShortPositionManager.class, CALLS_REAL_METHODS)`, which may execute real database-dependent methods during stubbing.
+- We want unit tests to run without connecting to Sybase ASE.
 
-Your objectives:
+**Tasks:**
 
-1. Understand the existing implementation and business rules.
-2. Identify potential regressions introduced by these changes.
-3. Examine the existing testing framework and follow the project's current conventions.
-4. Create focused JUnit tests, using Mockito where appropriate, covering positive, negative, boundary, and regression scenarios.
-5. Verify that the restored historical implementation behaves as intended, including reassigned and already-treated positions.
-6. Run the relevant tests and report the results.
+1. Inspect all test classes under `src/test`, not just `ShortPositionManagerAmCommentTest`.
+2. Identify usages of `mockStatic`, `CALLS_REAL_METHODS`, `thenCallRealMethod`, `CALLS_REAL_METHODS` as a default answer, and other partial mocking approaches.
+3. Determine whether any of these usages can accidentally execute real database operations, particularly during Mockito stubbing.
+4. Identify any unit tests that directly or indirectly initialize database connections.
+5. Distinguish genuine unit tests from integration tests.
 
-Constraints:
-- Do not modify production code without approval.
-- Do not modify business rules to make tests pass.
-- Avoid tests requiring production databases or external services.
-- Reuse existing test infrastructure wherever possible.
-- Report any scenarios that cannot be tested automatically.
-- Clearly distinguish verified behavior from assumptions.
+**Before modifying anything**, report:
+- The affected test classes and methods.
+- The potentially dangerous mocking patterns.
+- The likely root cause of the Jenkins error.
+- The smallest changes needed to fix it.
 
-Before writing tests, present a short test plan explaining which scenarios will be covered and why.
+**Implementation requirements:**
+- Change test code only.
+- Do not modify production Java code or business rules.
+- Preserve the execution of the actual business logic being tested.
+- Do not remove assertions, skip tests, or conceal exceptions.
+- Do not introduce new dependencies unless absolutely necessary.
+- Keep the existing integration tests separate from unit tests.
+
+After my approval, implement the fixes, execute the affected unit tests, and report the results.
+
+Do not commit or push anything.
