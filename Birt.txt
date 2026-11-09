@@ -1,33 +1,14 @@
-Please investigate the Mockito mocking strategy used throughout the SHS project's test classes.
+Approved. Please implement the proposed minimal test-only fix in `ShortPositionManagerAmCommentTest`.
 
-**Context:**
-- The project is a legacy Java application on branch R26.1.
-- Jenkins build #3 shows a datasource initialization error originating from `ShortPositionManagerAmCommentTest`.
-- The test uses `mockStatic(ShortPositionManager.class, CALLS_REAL_METHODS)`, which may execute real database-dependent methods during stubbing.
-- We want unit tests to run without connecting to Sybase ASE.
+Requirements:
 
-**Tasks:**
+1. Replace `CALLS_REAL_METHODS` with the default static mock and selectively execute the real business methods.
+2. Preserve all existing test assertions and the actual AM Comment carry-over logic.
+3. Confirm that the internal methods `getPreviousShortPosition` and `getRecommendedReasonFromSecondDay` still behave correctly.
+4. Run the affected tests with the datasource deliberately unreachable and verify **zero actual database connection attempts**.
+5. Run the complete unit test suite and confirm all tests pass.
+6. Do not modify production code, remove assertions, or skip tests.
 
-1. Inspect all test classes under `src/test`, not just `ShortPositionManagerAmCommentTest`.
-2. Identify usages of `mockStatic`, `CALLS_REAL_METHODS`, `thenCallRealMethod`, `CALLS_REAL_METHODS` as a default answer, and other partial mocking approaches.
-3. Determine whether any of these usages can accidentally execute real database operations, particularly during Mockito stubbing.
-4. Identify any unit tests that directly or indirectly initialize database connections.
-5. Distinguish genuine unit tests from integration tests.
+If the proposed strategy fails, stop and explain the reason before implementing an alternative.
 
-**Before modifying anything**, report:
-- The affected test classes and methods.
-- The potentially dangerous mocking patterns.
-- The likely root cause of the Jenkins error.
-- The smallest changes needed to fix it.
-
-**Implementation requirements:**
-- Change test code only.
-- Do not modify production Java code or business rules.
-- Preserve the execution of the actual business logic being tested.
-- Do not remove assertions, skip tests, or conceal exceptions.
-- Do not introduce new dependencies unless absolutely necessary.
-- Keep the existing integration tests separate from unit tests.
-
-After my approval, implement the fixes, execute the affected unit tests, and report the results.
-
-Do not commit or push anything.
+Do not commit or push. I will review the Git diff first.
