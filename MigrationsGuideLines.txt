@@ -1,64 +1,16 @@
-Migration
-	Should we use Flux design pattern ?
-	Should we use onChange instead of input binding
-	Profiling with interceptors ?
-	Transfer all the data of all the details presented in the list (But under the hood , to avoid more RTT) ?
-	
-	TOKEN WEB APPLICATION JWT
-		Session user information is not stored in session
-			LESS MEMORY OVERHEAD
-			SCALABILITY
-				Session sharing
-				
-		https://scotch.io/tutorials/the-ins-and-outs-of-token-based-authentication	
-		https://dzone.com/articles/cookies-vs-tokens-the-definitive-guide
+Approved. Please implement the proposed alternative using `mockConstruction(DataMappedCaller.class)`.
 
-	Token Based is stateless, the server does not store any information about the user in the session
-		No session information means your application can scale and add more machines as necessary without worrying about where a user is logged in.
-		
-	
-	Java 
-	Should we use some kind of singleton or framework where is centralized all the visibility rules ?
-	
-PRE LOADING ROUTES
-		https://vsavkin.com/angular-router-preloading-modules-ba3c75e424cb.
-		
-logs framework PROFILING
-tests TDD
+Requirements:
 
-ATENTION TO ENVIRONMENT ISSUES : HOW IS IMPLEMENTED RIGHT NOW ?
-	
-	
-Javascript tools
-	Code  playground
-		plnkr.co(Plunker)
-		jsfiddle
-		Css Deck
-		
-	SessionStack
-	source-map-exp
-	
-	
-SPRING BOOT
-LAST JAVASCRIPT
-NEW SPRING CAPABILITIES / WORK
+1. Do not mock `ShortPositionManager` itself. Allow its public and private business methods to execute normally.
+2. Mock only the external dependencies required to prevent actual database access.
+3. Verify that the `DataMappedCaller.executeQuery()` stub matches the exact production method signature.
+4. Keep all 12 existing tests and assertions unchanged.
+5. Run the tests with an unreachable datasource and verify zero real database connection attempts.
+6. Confirm all 12 tests pass, especially the four positive AM Comment carry-over scenarios that failed in the previous experiment.
+7. Run the complete unit test suite.
+8. Do not modify production code, commit, or push changes.
 
+If this alternative also fails, stop and explain the cause without introducing further changes.
 
-TASK
-
-MAVEN
-	STRUCTURE
-	
-	BUILD MENU -> GROUPS
-		TOKEN
-		JPA <----
-		login
-	
-	ADD SWEETDEV APPLICATION
-	
-JS Links
-http://ryanmorr.com/understanding-scope-and-context-in-javascript/
-https://www.html5rocks.com/en/tutorials/cors/
-	
-	
-	
+After successful validation, show me the Git diff and test results for review.
