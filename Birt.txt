@@ -1,44 +1,38 @@
-Inspect the entire existing Maven project before making changes.
+I want you to investigate the Java truststore problem on this machine.
 
-This repository was generated from a corporate Java web-project template, so it contains template classes and dependencies that may not be needed for this project.
+Context:
 
-The goal is to build a small standalone Java 17 CLI application that allows Claude Code to query Sybase ASE through JDBC.
+- Java 8 truststore works with our corporate Artifactory:
+  C:\Users\b55571\software\jdk1.8.0_72\jre\lib\security\cacerts
 
-Requirements:
+- Java 17 is installed at:
+  C:\Program Files\Java\jdk-17.0.5
 
-- Use the existing `com.sybase.jdbc4:jconn4:16.0` dependency.
-- This should be a plain Java CLI application, not a web application.
-- Do not introduce Spring Boot, a REST API, an application server, or any other server framework.
-- Inspect existing generated classes such as `WelcomeController`, `WelcomeService`, `WebInitializer`, and related configuration.
-- Remove generated/template classes that are not required by the CLI application.
-- Inspect every Maven dependency and remove dependencies that are only required by the generated web template, such as Spring MVC, if they are no longer used.
-- Do not remove or modify corporate Jenkins, SonarQube, Artifactory/JFrog, Docker, Kubernetes, or distribution-management configuration unless you can demonstrate that a change is required for this project. Explain any such change before making it.
+- The original Java 17 cacerts is protected, so I created a writable copy here:
+  %USERPROFILE%\.java\cacerts-bnpp
 
-Functional requirements:
+Goal:
 
-- Read ASE connection information from environment variables:
-  - `ASE_URL`
-  - `ASE_USER`
-  - `ASE_PASSWORD`
-- Never hard-code credentials.
-- Initially permit only read-only SQL queries.
-- Reject `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `TRUNCATE`, and other modifying statements.
-- Prefer a database account that is itself read-only.
-- Accept a SQL query from the command line.
-- Execute it using JDBC.
-- Print results in JSON or another stable machine-readable format.
-- Use try-with-resources for JDBC resources.
-- Return meaningful non-zero exit codes on errors.
-- Do not print passwords or sensitive connection information to logs.
-- Add useful unit tests that do not require access to the real Sybase database.
-- Keep the implementation small and simple.
-- Configure Maven to produce an executable JAR containing the required runtime dependencies, including `jconn4`.
+Identify exactly which corporate/BNP Paribas certificate or certificate chain is present in the working Java 8 truststore but missing from the Java 17-based cacerts-bnpp truststore, and which certificate(s) are required for Maven/Artifactory TLS to work under Java 17.
 
-Before implementing:
-1. Inspect the existing project structure and `pom.xml`.
-2. Explain which generated classes and dependencies you propose to remove and why.
-3. Explain the minimal target structure you propose.
-4. Then implement it.
-5. Run the project's tests and `mvn clean install` and fix any failures.
+Rules:
 
-Also create a concise repository-root `CLAUDE.md` describing the project's purpose, architecture, security restrictions, build/test commands, and important rules for future Claude Code sessions. Do not create custom subagents unless there is a concrete recurring task that clearly benefits from a separate specialized context.
+- Do NOT modify either truststore yet.
+- Do NOT import or delete any certificate yet.
+- Do NOT copy the complete Java 8 truststore.
+- Use keytool to inspect both truststores.
+- Compare aliases, subjects, issuers, serial numbers, and SHA-256 fingerprints where useful.
+- Distinguish normal public CA differences between Java 8 and Java 17 from BNP/corporate certificates.
+- Prefer identifying the actual trust chain required for the Artifactory HTTPS certificate rather than copying every certificate containing “BNP”.
+- If possible, inspect the certificate chain presented by the corporate Artifactory endpoint and match it against the truststores.
+- Do not expose passwords, credentials, tokens, or other sensitive information.
+
+First show me:
+
+1. The relevant corporate certificate(s) found in Java 8.
+2. Whether each one exists in cacerts-bnpp.
+3. The likely certificate chain used by Artifactory.
+4. Which exact certificate(s), if any, should be imported into cacerts-bnpp.
+5. The exact keytool export/import commands you recommend.
+
+Stop before making any changes and wait for my approval.
