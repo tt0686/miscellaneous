@@ -1,38 +1,17 @@
-I want you to investigate the Java truststore problem on this machine.
+The Java 17 truststore test is successful.
 
-Context:
+Before making anything permanent, review the changes you made to `CLAUDE.md`.
 
-- Java 8 truststore works with our corporate Artifactory:
-  C:\Users\b55571\software\jdk1.8.0_72\jre\lib\security\cacerts
+Do not keep workstation-specific values such as my Windows username, absolute local truststore path, or absolute JDK path in a committed project file.
 
-- Java 17 is installed at:
-  C:\Program Files\Java\jdk-17.0.5
+I want the final configuration to satisfy these requirements:
 
-- The original Java 17 cacerts is protected, so I created a writable copy here:
-  %USERPROFILE%\.java\cacerts-bnpp
+- Existing SHS project must continue using its current Java 8 Maven environment unchanged.
+- `shs-ase-connection` must use Java 17.
+- `shs-ase-connection` must use my local `cacerts-bnpp` truststore.
+- Do not change global `JAVA_HOME`, global `PATH`, or global Maven configuration.
+- Prefer a project-local or IntelliJ project-specific configuration where appropriate.
+- Local machine-specific configuration must not be committed to Git.
+- Explain the available approaches and recommend the cleanest one before changing anything.
 
-Goal:
-
-Identify exactly which corporate/BNP Paribas certificate or certificate chain is present in the working Java 8 truststore but missing from the Java 17-based cacerts-bnpp truststore, and which certificate(s) are required for Maven/Artifactory TLS to work under Java 17.
-
-Rules:
-
-- Do NOT modify either truststore yet.
-- Do NOT import or delete any certificate yet.
-- Do NOT copy the complete Java 8 truststore.
-- Use keytool to inspect both truststores.
-- Compare aliases, subjects, issuers, serial numbers, and SHA-256 fingerprints where useful.
-- Distinguish normal public CA differences between Java 8 and Java 17 from BNP/corporate certificates.
-- Prefer identifying the actual trust chain required for the Artifactory HTTPS certificate rather than copying every certificate containing “BNP”.
-- If possible, inspect the certificate chain presented by the corporate Artifactory endpoint and match it against the truststores.
-- Do not expose passwords, credentials, tokens, or other sensitive information.
-
-First show me:
-
-1. The relevant corporate certificate(s) found in Java 8.
-2. Whether each one exists in cacerts-bnpp.
-3. The likely certificate chain used by Artifactory.
-4. Which exact certificate(s), if any, should be imported into cacerts-bnpp.
-5. The exact keytool export/import commands you recommend.
-
-Stop before making any changes and wait for my approval.
+Also show me exactly what you changed in `CLAUDE.md` during the previous step.
