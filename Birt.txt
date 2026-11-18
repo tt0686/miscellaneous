@@ -1,17 +1,17 @@
-The Java 17 truststore test is successful.
+Proceed with the project-local solution.
 
-Before making anything permanent, review the changes you made to `CLAUDE.md`.
+Requirements:
 
-Do not keep workstation-specific values such as my Windows username, absolute local truststore path, or absolute JDK path in a committed project file.
+- Do not change global `JAVA_HOME`, global `PATH`, or global Maven settings.
+- SHS must remain unchanged and continue using Java 8.
+- Configure `shs-ase-connection` locally to use Java 17 and my `cacerts-bnpp` truststore.
+- Any file containing workstation-specific absolute paths must remain local and be ignored by Git.
+- Keep committed project files portable.
+- Remove the workstation-specific lines from committed `CLAUDE.md` and replace them with generic documentation explaining that local Java 17/truststore configuration is required.
+- After configuring it, verify that:
+  - this project builds with Java 17,
+  - Maven uses `cacerts-bnpp`,
+  - `mvn clean install` succeeds,
+  - and the SHS Maven/Java 8 setup remains untouched.
 
-I want the final configuration to satisfy these requirements:
-
-- Existing SHS project must continue using its current Java 8 Maven environment unchanged.
-- `shs-ase-connection` must use Java 17.
-- `shs-ase-connection` must use my local `cacerts-bnpp` truststore.
-- Do not change global `JAVA_HOME`, global `PATH`, or global Maven configuration.
-- Prefer a project-local or IntelliJ project-specific configuration where appropriate.
-- Local machine-specific configuration must not be committed to Git.
-- Explain the available approaches and recommend the cleanest one before changing anything.
-
-Also show me exactly what you changed in `CLAUDE.md` during the previous step.
+Before making Jenkins changes, stop and show me the local setup result first.
