@@ -1,17 +1,205 @@
-Proceed with the project-local solution.
 
-Requirements:
+# SHS Project — Documentation Knowledge Base Assessment
 
-- Do not change global `JAVA_HOME`, global `PATH`, or global Maven settings.
-- SHS must remain unchanged and continue using Java 8.
-- Configure `shs-ase-connection` locally to use Java 17 and my `cacerts-bnpp` truststore.
-- Any file containing workstation-specific absolute paths must remain local and be ignored by Git.
-- Keep committed project files portable.
-- Remove the workstation-specific lines from committed `CLAUDE.md` and replace them with generic documentation explaining that local Java 17/truststore configuration is required.
-- After configuring it, verify that:
-  - this project builds with Java 17,
-  - Maven uses `cacerts-bnpp`,
-  - `mvn clean install` succeeds,
-  - and the SHS Maven/Java 8 setup remains untouched.
+## Context
 
-Before making Jenkins changes, stop and show me the local setup result first.
+You are working as a software development agent for the SHS (Short Selling) application at BNP Paribas.
+
+My long-term objective is to delegate most technical development activities to you while I act as the technical manager, defining requirements, reviewing plans, and approving changes.
+
+You already have access to:
+- The SHS source code repository.
+- MemPalace for persistent knowledge and retrieval.
+- A Sybase ASE database client.
+- Existing project instructions and configuration files.
+
+I also have a large collection of SHS functional and technical documentation, including Word, PDF, Excel, and potentially other formats.
+
+These documents contain important business rules, technical specifications, integration procedures, database information, and historical decisions.
+
+I want you to be able to search this documentation to understand how SHS should behave and compare these requirements against the actual implementation.
+
+## Objective
+
+Perform a comprehensive READ-ONLY assessment of the existing infrastructure and propose the best solution for making the entire SHS document collection searchable and usable during development.
+
+DO NOT implement anything yet.
+
+## Task 1 — Analyze MemPalace
+
+1. Identify the installed MemPalace version.
+2. Verify that its MCP connection works.
+3. List the available MemPalace tools.
+4. Identify existing wings, rooms, and SHS-related knowledge.
+5. Determine whether SHS documentation is already indexed.
+6. Verify support for DOC, DOCX, PDF, XLSX, and other relevant file formats.
+7. Determine whether MemPalace stores original files, extracted text, metadata, or references to source files.
+8. Identify any limitations related to document ingestion and retrieval.
+
+Do not assume capabilities exist without verifying them.
+
+## Task 2 — Analyze the Existing Claude Code Configuration
+
+Inspect the existing Claude Code configuration, including:
+
+- CLAUDE.md
+- AGENTS.md, if applicable
+- .claude/settings.json
+- .claude/settings.local.json
+- .claude/rules/
+- .claude/skills/
+- .claude/agents/
+- .mcp.json
+- Relevant user-level configuration files
+
+Determine:
+
+1. Which configuration files exist.
+2. Which instructions are actually loaded.
+3. Whether existing configurations already support document retrieval.
+4. Whether anything is missing or incorrectly configured.
+5. Whether there are conflicting or duplicated instructions.
+
+Do not modify these files.
+
+## Task 3 — Evaluate Document Retrieval Architecture
+
+Compare the following approaches:
+
+A. Direct filesystem access to the original documents.
+
+B. Indexing documents into MemPalace.
+
+C. A hybrid solution combining MemPalace retrieval with access to the original documents.
+
+For each approach, evaluate:
+
+- Search quality.
+- Ability to find specific business rules.
+- Support for large document collections.
+- Source traceability.
+- Maintenance complexity.
+- Performance.
+- Security.
+- Version management.
+- Integration with Claude Code.
+
+Recommend the most appropriate architecture for SHS.
+
+## Task 4 — Business Rule Discovery
+
+Design a workflow that allows you to answer questions such as:
+
+- Under which conditions should an SHS account become Treated?
+- Why does an account remain Not Treated?
+- How are short positions integrated?
+- How are previous-day comments and reasons propagated?
+- What determines whether an integration file is accepted?
+- Which stored procedure implements a particular functional requirement?
+
+For every answer, you should be able to:
+
+1. Search the relevant documentation.
+2. Identify the exact business rule.
+3. Report the source document, version, and section or page when available.
+4. Locate the corresponding Java or Sybase ASE implementation.
+5. Compare the documented rule with the actual code.
+6. Identify discrepancies.
+7. Explain your conclusion with supporting evidence.
+
+Never invent business rules.
+
+Clearly distinguish documented requirements from observed application behavior and technical assumptions.
+
+## Task 5 — Document Organization and Versioning
+
+Propose a documentation structure covering:
+
+- Functional specifications.
+- Technical specifications.
+- Database documentation.
+- Integration procedures.
+- Business rules.
+- Historical specifications.
+- Release-specific documentation.
+
+Explain how to handle:
+
+- Duplicate documents.
+- Outdated specifications.
+- Multiple document versions.
+- Contradictory business rules.
+- Documents without clear version information.
+- New documents added over time.
+
+The original documents must remain unchanged.
+
+## Task 6 — Security Assessment
+
+Consider BNP Paribas security requirements.
+
+Identify:
+
+- Where documents would be stored.
+- Whether document content could leave the corporate environment.
+- Whether MemPalace uses external services.
+- Whether indexing involves sending content to external AI providers.
+- How to prevent accidental exposure of sensitive information.
+- How access permissions should be managed.
+
+Do not transmit documents to any new service.
+
+Do not display credentials, tokens, passwords, or confidential business data in your report.
+
+## Task 7 — Pilot Proposal
+
+Design a small pilot using approximately 5 approved SHS documents.
+
+The pilot should demonstrate:
+
+1. Document extraction.
+2. Indexing.
+3. Search by business-rule keywords.
+4. Semantic search, if supported.
+5. Retrieval of the original source.
+6. Comparison with actual implementation.
+7. Detection of potentially contradictory rules.
+
+Define measurable acceptance criteria.
+
+## Required Deliverable
+
+Produce a structured assessment report containing:
+
+1. Executive summary.
+2. Current Claude Code configuration.
+3. Current MemPalace configuration.
+4. Existing SHS documentation coverage.
+5. Missing capabilities.
+6. Comparison of alternative architectures.
+7. Recommended solution.
+8. Proposed document organization.
+9. Security considerations.
+10. Pilot implementation plan.
+11. Risks and open questions.
+
+Separate verified findings from assumptions.
+
+## Restrictions
+
+This is strictly a READ-ONLY assessment.
+
+DO NOT:
+- Modify source code.
+- Change Claude Code configuration.
+- Install packages.
+- Import or index documents.
+- Modify MemPalace content.
+- Execute database modifications.
+- Access production data.
+- Copy confidential documents to external services.
+- Create commits or push changes.
+
+Stop after presenting the assessment report.
+
+Wait for my explicit approval before implementing anything.
