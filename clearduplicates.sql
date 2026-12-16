@@ -1,100 +1,85 @@
 
-# SHS — Phase 2: MemPalace and Document Extraction
+# SHS — Phase 3C: Final Pilot Configuration Validation
 
-## Context
+We have reviewed your multilingual embedding assessment.
 
-The SHS_DOCUMENTATION directory is now registered
-and accessible using Claude Code's native Glob tool.
+I agree with the proposed architecture:
+- Existing MemPalace: MiniLM, unchanged.
+- New SHS documentation pilot: EmbeddingGemma.
+- Both indexes must remain independent.
 
-It contains 30 documents.
+Before implementation, verify these points.
 
-MemPalace is accessed exclusively through its CLI.
-There is NO MemPalace MCP server.
+## 1. Index isolation
 
-## Objective
+Your previous proposal uses MEMPALACE_HOME.
 
-Determine how we can make these SHS documents
-searchable through MemPalace, preserving exact
-references to their original sources.
+Check the installed MemPalace 3.10.0 CLI and source code
+to verify whether this variable is actually supported.
 
-This is a READ-ONLY assessment.
+Also investigate:
+- --palace
+- MEMPALACE_PALACE_PATH
+- Per-palace embedding model configuration
 
-## Task 1 — Review Access Permissions
+Recommend the safest method for selecting the pilot index.
 
-Inspect the existing Read permission rules in
-.claude/settings.local.json.
+Prove that every proposed pilot command will target only
+the new index and cannot modify the existing 7,587 entries.
 
-Report:
-- Which directories they authorize.
-- Whether any permissions are unnecessarily broad.
-- Whether they can be narrowed to SHS_DOCUMENTATION.
-- Whether the directory registration will persist
-  across sessions.
+## 2. Multilingual test documents
 
-Do not modify permissions or configuration.
+Identify a suitable approved document containing actual
+French-language business rules.
 
-## Task 2 — Inspect MemPalace CLI
+Do not assume the language from its filename.
 
-Using read-only CLI commands:
+Propose a test using:
+- One English document.
+- One genuinely French document.
 
-1. Verify the installed MemPalace version.
-2. Identify available document indexing commands.
-3. Identify available search commands.
-4. Verify supported document formats.
-5. Check whether source filenames and paths are
-   preserved during indexing.
-6. Determine whether indexing uses external services.
-7. Determine which SHS documents are already indexed.
-
-Do not index any documents yet.
-
-## Task 3 — Verify Extraction Capabilities
-
-Check whether the existing environment supports:
-
-- DOC
-- DOCX
-- PDF
-- XLS
-- XLSX
-- XLSM
-- PPTX
-
-Report available libraries, missing dependencies,
-and extraction limitations.
-
-Inspect installed tools and documentation only.
 Do not extract document contents yet.
 
-## Task 4 — Design a Pilot
+## 3. Embedding model
 
-Propose a pilot using:
+Verify EmbeddingGemma compatibility with the installed
+MemPalace version.
 
-- SHS_General_Requirements.docx
-- Integration Process.docx
-- SHS_REQ_ShortReasonsAutomation.doc
+Confirm:
+- Required dependencies.
+- Model download requirements.
+- Expected CPU and memory usage.
+- Local inference.
+- Model configuration isolation.
+- No changes to the existing MiniLM index.
 
-The objective is to find documented SHS business
-rules and compare them with Java code and
-Sybase ASE stored procedures.
+## 4. Source traceability
 
-Provide:
-1. Recommended extraction method.
-2. Exact proposed MemPalace CLI commands.
-3. Indexing architecture.
-4. Source traceability strategy.
-5. Search and validation tests.
-6. Security considerations.
+Design a persistent staging mechanism that preserves:
+- Original source path.
+- Original filename.
+- File hash.
+- Document version when available.
+- Chunk-to-source relationships.
 
-## Restrictions
+The original OneDrive files must remain unchanged.
 
-Do not modify any files.
-Do not install packages.
-Do not change permissions.
-Do not extract or index document contents.
-Do not modify MemPalace.
-Do not use MCP for MemPalace.
-Do not upload documentation to external services.
-Do not commit or push anything.
+## 5. Security
 
-Present your findings and wait for approval.
+Verify that installation, extraction, indexing, storage,
+and subsequent retrieval comply with corporate policy.
+
+Distinguish local embedding inference from sending
+retrieved document text to Claude.
+
+## Deliverable
+
+Provide the corrected pilot architecture and exact proposed
+commands, with the expected effect of each command.
+
+This remains READ-ONLY.
+
+Do not install packages, download models, extract documents,
+create indexes, modify configuration or execute the pilot.
+
+Wait for approval.
