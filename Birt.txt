@@ -1,62 +1,96 @@
-# SHS — Phase 3A: Security and Configuration Preparation
 
-You have completed the read-only MemPalace and document-extraction assessment.
+# SHS — Phase 3B Revision: Multilingual Embedding Assessment
 
-I approve preparing a configuration-hardening plan, but **I do not yet authorize implementation, document extraction, or indexing**.
+## Context
 
-## Task 1 — Embedding configuration
+Some SHS functional and technical documents are in
+French, while other documents are in English.
 
-1. Review the embedding configuration issue identified in Phase 2.
-2. Recommend an explicit local-only embedding configuration for MemPalace.
-3. Verify that no document content would be transmitted to an external embedding service.
-4. Identify any implications for existing indexed knowledge.
-5. Present the proposed changes without displaying API keys or secrets.
+I want to search all documentation using English queries
+and retrieve relevant business rules regardless of the
+document's original language.
 
-## Task 2 — Claude Code permissions
+MemPalace is accessed exclusively through its CLI.
 
-1. Identify unnecessarily broad filesystem permissions.
-2. Propose narrowing them to the approved SHS repository and documentation directory.
-3. Preserve the permissions required for normal development and MemPalace CLI usage.
-4. Check for duplicate or obsolete configuration entries.
-5. Present the proposed configuration differences for review.
+## Objective
 
-## Task 3 — Local knowledge storage
+Evaluate a multilingual embedding solution before
+making any configuration changes or indexing documents.
 
-1. Identify where MemPalace stores document text, metadata and embeddings.
-2. Verify whether the database is encrypted or otherwise protected.
-3. Assess whether the storage location and access permissions are appropriate for corporate documentation.
-4. Recommend necessary safeguards.
+## Task 1 — Existing Knowledge
 
-## Task 4 — Two-document pilot design
+1. Confirm which embedding model is currently used.
+2. Identify the existing palace and its embedding model.
+3. Determine whether switching models would require
+   rebuilding existing embeddings.
+4. Identify risks to the existing 7,587 entries.
 
-Design a pilot using only two approved DOCX documents.
+Do not modify or rebuild the existing index.
+
+## Task 2 — Multilingual Models
+
+Investigate the embedding models supported by the
+installed MemPalace version 3.10.0.
+
+Compare:
+- minilm
+- embeddinggemma
+- Any other locally supported multilingual model
+
+Evaluate:
+- English and French retrieval quality.
+- Cross-language semantic search.
+- CPU and memory requirements.
+- Dependencies and model downloads.
+- Local-only inference.
+- Compatibility with existing indexes.
+
+Do not download or install models yet.
+
+## Task 3 — Isolated Pilot
+
+Propose a separate SHS documentation pilot index
+using a multilingual embedding model.
 
 Requirements:
+- No changes to the existing MemPalace index.
+- No changes to the existing embedding model.
+- Original OneDrive documents remain untouched.
+- No external embedding API.
+- No document content transmitted to new services.
+- Separate local storage for pilot data.
+- Preserve source filenames, versions and references.
 
-- Preserve original OneDrive files unchanged.
-- Preserve exact source references and document versions.
-- Avoid extracting unrelated documents.
-- Use the existing MemPalace CLI.
-- Use local embeddings.
-- Keep generated content outside Git repositories.
-- Do not install dependencies without approval.
+## Task 4 — Retrieval Quality Tests
 
-Explain how to handle MemPalace's directory-level extraction limitation without losing source traceability.
+Design tests using approved documents containing
+English and French text.
+
+Test scenarios:
+1. English query retrieves an English rule.
+2. English query retrieves a French rule.
+3. French query retrieves a French rule.
+4. Different terminology retrieves the same concept.
+5. The result identifies the correct source document.
+6. Retrieval does not invent or alter the business rule.
+
+Compare results against the current MiniLM approach
+where technically feasible.
 
 ## Deliverable
 
 Provide:
+1. Supported multilingual model options.
+2. Recommended model for SHS.
+3. Resource and dependency requirements.
+4. Index isolation strategy.
+5. Proposed configuration and commands.
+6. Expected retrieval tests.
+7. Security implications.
 
-1. Proposed configuration changes.
-2. Security risks and mitigations.
-3. Exact commands for the pilot.
-4. Expected verification results.
-5. Required approvals.
+READ-ONLY assessment.
 
-Do not modify files, permissions, packages, databases, or MemPalace indexes.
+Do not install, index, extract, migrate or change
+any configuration.
 
-Do not read or extract document contents.
-
-Do not commit, push or upload anything.
-
-Wait for my approval before making changes.
+Wait for my approval.
