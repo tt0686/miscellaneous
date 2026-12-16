@@ -1,16 +1,24 @@
-Approved. Please implement the proposed alternative using `mockConstruction(DataMappedCaller.class)`.
 
-Requirements:
+# SHS Documentation — Access Verification
 
-1. Do not mock `ShortPositionManager` itself. Allow its public and private business methods to execute normally.
-2. Mock only the external dependencies required to prevent actual database access.
-3. Verify that the `DataMappedCaller.executeQuery()` stub matches the exact production method signature.
-4. Keep all 12 existing tests and assertions unchanged.
-5. Run the tests with an unreachable datasource and verify zero real database connection attempts.
-6. Confirm all 12 tests pass, especially the four positive AM Comment carry-over scenarios that failed in the previous experiment.
-7. Run the complete unit test suite.
-8. Do not modify production code, commit, or push changes.
+I have added the SHS_DOCUMENTATION directory from our corporate OneDrive.
 
-If this alternative also fails, stop and explain the cause without introducing further changes.
+This directory contains functional specifications, business rules, technical documentation, integration specifications, and historical SHS documents.
 
-After successful validation, show me the Git diff and test results for review.
+Your task is to perform a READ-ONLY inventory.
+
+1. Confirm that you can access SHS_DOCUMENTATION.
+2. Count the files and subdirectories.
+3. List the document filenames and their extensions.
+4. Identify which files appear relevant to SHS business rules based on their names.
+5. Check which document formats your available tools can process.
+6. Verify whether these documents are already indexed in MemPalace.
+7. Identify any missing capabilities needed to search the full contents of these documents.
+
+Do not modify, move, delete, copy, download, or index any files.
+
+For now, inspect filenames and metadata only. Do not extract or transmit document contents.
+
+Do not modify MemPalace or Claude Code configuration.
+
+Produce a report and stop.
