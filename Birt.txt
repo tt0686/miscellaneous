@@ -1,96 +1,35 @@
+Proceed with option 2 — Script handoff, subject to the corporate data-export policy.
 
-# SHS — Phase 3B Revision: Multilingual Embedding Assessment
-
-## Context
-
-Some SHS functional and technical documents are in
-French, while other documents are in English.
-
-I want to search all documentation using English queries
-and retrieve relevant business rules regardless of the
-document's original language.
-
-MemPalace is accessed exclusively through its CLI.
-
-## Objective
-
-Evaluate a multilingual embedding solution before
-making any configuration changes or indexing documents.
-
-## Task 1 — Existing Knowledge
-
-1. Confirm which embedding model is currently used.
-2. Identify the existing palace and its embedding model.
-3. Determine whether switching models would require
-   rebuilding existing embeddings.
-4. Identify risks to the existing 7,587 entries.
-
-Do not modify or rebuild the existing index.
-
-## Task 2 — Multilingual Models
-
-Investigate the embedding models supported by the
-installed MemPalace version 3.10.0.
-
-Compare:
-- minilm
-- embeddinggemma
-- Any other locally supported multilingual model
-
-Evaluate:
-- English and French retrieval quality.
-- Cross-language semantic search.
-- CPU and memory requirements.
-- Dependencies and model downloads.
-- Local-only inference.
-- Compatibility with existing indexes.
-
-Do not download or install models yet.
-
-## Task 3 — Isolated Pilot
-
-Propose a separate SHS documentation pilot index
-using a multilingual embedding model.
+I want a reusable local script that generates an Excel workbook for the SHS UAT anonymization validation exercise.
 
 Requirements:
-- No changes to the existing MemPalace index.
-- No changes to the existing embedding model.
-- Original OneDrive documents remain untouched.
-- No external embedding API.
-- No document content transmitted to new services.
-- Separate local storage for pilot data.
-- Preserve source filenames, versions and references.
 
-## Task 4 — Retrieval Quality Tests
+- Use the existing shs-ase-connection client where appropriate.
+- Use only the SHS UAT environment.
+- Include all 15 tables identified in the original document.
+- Create one Excel worksheet per table.
+- Export up to 100 records per table.
+- Include all authorized columns and their original column names.
+- Preserve the original values and data types where supported by Excel.
+- Do not silently transform or anonymize the values, because the purpose is to verify the existing database anonymization.
+- Preserve NULL values consistently.
+- Prevent database text values from being interpreted as Excel formulas.
+- Apply Excel filters and freeze the header row.
+- Generate a single XLSX file.
+- Report only table names, exported row counts and sanitized execution errors.
 
-Design tests using approved documents containing
-English and French text.
+Security requirements:
 
-Test scenarios:
-1. English query retrieves an English rule.
-2. English query retrieves a French rule.
-3. French query retrieves a French rule.
-4. Different terminology retrieves the same concept.
-5. The result identifies the correct source document.
-6. Retrieval does not invent or alter the business rule.
+- Do not execute the data extraction yourself.
+- Do not retrieve raw database records into your AI context.
+- Do not expose credentials or sensitive values in logs.
+- Do not commit the generated workbook or credentials to Git.
+- Store the workbook only in an authorized corporate location.
+- Do not modify the database.
+- Do not bypass any corporate security restrictions.
 
-Compare results against the current MiniLM approach
-where technically feasible.
+I will execute the script myself outside Claude Code.
 
-## Deliverable
+Please make the script reusable, so I can generate a new validation workbook whenever another anonymization exercise is performed.
 
-Provide:
-1. Supported multilingual model options.
-2. Recommended model for SHS.
-3. Resource and dependency requirements.
-4. Index isolation strategy.
-5. Proposed configuration and commands.
-6. Expected retrieval tests.
-7. Security implications.
-
-READ-ONLY assessment.
-
-Do not install, index, extract, migrate or change
-any configuration.
-
-Wait for my approval.
+Show me the implementation and explain exactly how I should execute it.
