@@ -1,21 +1,17 @@
-The Python workbook generator aborts with the error:
+The database extraction succeeded for all 15 tables, retrieving 1,300 records, but workbook generation failed with openpyxl.utils.exceptions.IllegalCharacterError at ws.append(out_row).
 
-`ABORT: ase-query executable not found on PATH`
+Please fix the Python workbook generator.
 
-I am executing the Python script from Windows CMD.
+Requirements:
 
-The existing ASE launcher is located at:
+- Handle characters that cannot be represented directly in Excel.
+- Replace unsupported characters with explicit, reversible escape sequences rather than silently deleting them.
+- Report the affected table, column, row number and number of escaped characters, without exposing raw database values.
+- Preserve the existing formula-injection protections.
+- Sanitize exception messages so that sensitive database values are never printed in tracebacks.
+- Preserve worksheets for tables returning zero records.
+- Add tests using synthetic strings containing illegal control characters.
+- Do not modify the Java ASE connector.
+- Do not execute the real database export yourself.
 
-`shs-ase-connection/tools/ase-query.sh`
-
-Please:
-
-- Adapt the Python script to support the existing Bash launcher on Windows through Git Bash.
-- Make the launcher location configurable.
-- Pass SQL arguments safely using subprocess without shell interpolation.
-- Preserve all existing security protections and UAT environment validation.
-- Do not modify the existing Java connector or its launcher unnecessarily.
-- Do not change global environment variables.
-- Do not execute the actual database export yourself.
-
-Show me the changes and the exact CMD command I should use to perform the dry run again.
+Show me the changes and test results. I will rerun the export manually.
