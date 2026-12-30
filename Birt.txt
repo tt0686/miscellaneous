@@ -1,35 +1,21 @@
-Proceed with option 2 — Script handoff, subject to the corporate data-export policy.
+The Python workbook generator aborts with the error:
 
-I want a reusable local script that generates an Excel workbook for the SHS UAT anonymization validation exercise.
+`ABORT: ase-query executable not found on PATH`
 
-Requirements:
+I am executing the Python script from Windows CMD.
 
-- Use the existing shs-ase-connection client where appropriate.
-- Use only the SHS UAT environment.
-- Include all 15 tables identified in the original document.
-- Create one Excel worksheet per table.
-- Export up to 100 records per table.
-- Include all authorized columns and their original column names.
-- Preserve the original values and data types where supported by Excel.
-- Do not silently transform or anonymize the values, because the purpose is to verify the existing database anonymization.
-- Preserve NULL values consistently.
-- Prevent database text values from being interpreted as Excel formulas.
-- Apply Excel filters and freeze the header row.
-- Generate a single XLSX file.
-- Report only table names, exported row counts and sanitized execution errors.
+The existing ASE launcher is located at:
 
-Security requirements:
+`shs-ase-connection/tools/ase-query.sh`
 
-- Do not execute the data extraction yourself.
-- Do not retrieve raw database records into your AI context.
-- Do not expose credentials or sensitive values in logs.
-- Do not commit the generated workbook or credentials to Git.
-- Store the workbook only in an authorized corporate location.
-- Do not modify the database.
-- Do not bypass any corporate security restrictions.
+Please:
 
-I will execute the script myself outside Claude Code.
+- Adapt the Python script to support the existing Bash launcher on Windows through Git Bash.
+- Make the launcher location configurable.
+- Pass SQL arguments safely using subprocess without shell interpolation.
+- Preserve all existing security protections and UAT environment validation.
+- Do not modify the existing Java connector or its launcher unnecessarily.
+- Do not change global environment variables.
+- Do not execute the actual database export yourself.
 
-Please make the script reusable, so I can generate a new validation workbook whenever another anonymization exercise is performed.
-
-Show me the implementation and explain exactly how I should execute it.
+Show me the changes and the exact CMD command I should use to perform the dry run again.
