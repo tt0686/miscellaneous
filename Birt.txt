@@ -1,43 +1,27 @@
-I want to evolve the existing shs-ase-connection project to support multiple database connection profiles simultaneously.
+I agree with the general architecture, but please revise the plan before implementation.
 
-Initially, support only IST and UAT. Do not introduce PRD access.
+1. Environment verification
+- Replace substring-based server identity matching with exact matching against explicitly configured, approved ASE server identities.
+- Case-insensitive exact matching is acceptable.
+- Verify both the ASE server name and database name.
+- Perform verification and query execution using the same JDBC connection.
+- Fail closed if either identity is missing, unexpected or cannot be verified.
 
-Requirements:
+2. Credential migration
+- Prefer an explicit, one-time migration of the existing UAT configuration into the new UAT profile.
+- Preserve the original configuration until successful verification.
+- Do not silently fall back to legacy credentials at runtime.
+- Never fall back between IST and UAT.
 
-**Architecture**
-- Preserve one Java connector and one executable JAR.
-- Introduce environment-specific connection profiles.
-- Reuse the existing local credential storage mechanism.
-- Extend the credential setup tool to configure IST and UAT independently.
-- Preserve the existing UAT configuration without overwriting it.
+3. Configuration consistency
+- Review the existing SHS_ASE_HOME inconsistency.
+- Ensure that credential provisioning and credential loading resolve the same profile directory.
+- Avoid unrelated refactoring.
 
-**CLI**
-- Support commands such as:
-  - ase-query --env IST "SELECT 1"
-  - ase-query --env UAT "SELECT 1"
-- Require explicit environment selection.
-- Reject missing, unknown or unsupported environment names.
-- Never silently fall back to another environment.
+4. Testing
+- Include regression tests for exact server identity matching, misleading server names containing UAT or IST, incomplete profiles and environment mismatches.
+- Preserve all existing security restrictions and tests.
 
-**Security**
-- Preserve all existing read-only restrictions.
-- Keep credentials outside Git and AI context.
-- Validate the actual ASE server and database identity against the selected profile before executing the requested query.
-- Abort if the environment does not match.
-- Never log passwords or sensitive query results.
-- Respect existing corporate access restrictions.
+I agree with the remaining visible design decisions.
 
-**Integration**
-- Update the existing Bash launcher.
-- Update CLAUDE.md to explain how Claude should select and verify the target environment.
-- If the requested environment is ambiguous, Claude must ask me.
-- Update the Python anonymization workbook generator to explicitly select UAT and preserve its UAT-only safety check.
-
-**Testing**
-- Preserve existing automated tests.
-- Add tests for profile selection, credential isolation, missing profiles, invalid environments and environment mismatches.
-- Use synthetic or mocked data for automated tests.
-
-First inspect the current implementation and propose the architecture, affected files, migration strategy and test plan.
-
-Wait for my approval before implementing.
+Show me the revised complete plan and await my approval before implementing.
