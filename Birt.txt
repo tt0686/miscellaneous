@@ -1,27 +1,35 @@
-I agree with the general architecture, but please revise the plan before implementation.
+I approve the revised architecture and implementation plan.
 
-1. Environment verification
-- Replace substring-based server identity matching with exact matching against explicitly configured, approved ASE server identities.
-- Case-insensitive exact matching is acceptable.
-- Verify both the ASE server name and database name.
-- Perform verification and query execution using the same JDBC connection.
-- Fail closed if either identity is missing, unexpected or cannot be verified.
+Proceed with implementation with the following additional
+constraints:
 
-2. Credential migration
-- Prefer an explicit, one-time migration of the existing UAT configuration into the new UAT profile.
-- Preserve the original configuration until successful verification.
-- Do not silently fall back to legacy credentials at runtime.
-- Never fall back between IST and UAT.
+1. Implement all proposed Java, Bash, PowerShell,
+   documentation and Python integration changes.
 
-3. Configuration consistency
-- Review the existing SHS_ASE_HOME inconsistency.
-- Ensure that credential provisioning and credential loading resolve the same profile directory.
-- Avoid unrelated refactoring.
+2. Execute all automated tests using synthetic data,
+   mocked JDBC connections and temporary configuration
+   directories.
 
-4. Testing
-- Include regression tests for exact server identity matching, misleading server names containing UAT or IST, incomplete profiles and environment mismatches.
-- Preserve all existing security restrictions and tests.
+3. Do not execute live database queries or perform
+   real credential migration yourself.
 
-I agree with the remaining visible design decisions.
+4. Do not read, overwrite or delete my existing real
+   credentials during implementation.
 
-Show me the revised complete plan and await my approval before implementing.
+5. Preserve the existing Maven Java 17 toolchain,
+   truststore and corporate CI/CD configuration.
+
+6. Do not commit or push any changes.
+
+After implementation, provide:
+
+- Summary of modified files.
+- Automated test results.
+- Maven build results.
+- Exact commands for migrating my existing UAT profile.
+- Exact commands for configuring IST.
+- Exact commands for testing both environments.
+- Rollback instructions.
+
+I will personally perform the live credential
+configuration and database verification.
