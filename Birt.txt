@@ -1,17 +1,43 @@
-The database extraction succeeded for all 15 tables, retrieving 1,300 records, but workbook generation failed with openpyxl.utils.exceptions.IllegalCharacterError at ws.append(out_row).
+I want to evolve the existing shs-ase-connection project to support multiple database connection profiles simultaneously.
 
-Please fix the Python workbook generator.
+Initially, support only IST and UAT. Do not introduce PRD access.
 
 Requirements:
 
-- Handle characters that cannot be represented directly in Excel.
-- Replace unsupported characters with explicit, reversible escape sequences rather than silently deleting them.
-- Report the affected table, column, row number and number of escaped characters, without exposing raw database values.
-- Preserve the existing formula-injection protections.
-- Sanitize exception messages so that sensitive database values are never printed in tracebacks.
-- Preserve worksheets for tables returning zero records.
-- Add tests using synthetic strings containing illegal control characters.
-- Do not modify the Java ASE connector.
-- Do not execute the real database export yourself.
+**Architecture**
+- Preserve one Java connector and one executable JAR.
+- Introduce environment-specific connection profiles.
+- Reuse the existing local credential storage mechanism.
+- Extend the credential setup tool to configure IST and UAT independently.
+- Preserve the existing UAT configuration without overwriting it.
 
-Show me the changes and test results. I will rerun the export manually.
+**CLI**
+- Support commands such as:
+  - ase-query --env IST "SELECT 1"
+  - ase-query --env UAT "SELECT 1"
+- Require explicit environment selection.
+- Reject missing, unknown or unsupported environment names.
+- Never silently fall back to another environment.
+
+**Security**
+- Preserve all existing read-only restrictions.
+- Keep credentials outside Git and AI context.
+- Validate the actual ASE server and database identity against the selected profile before executing the requested query.
+- Abort if the environment does not match.
+- Never log passwords or sensitive query results.
+- Respect existing corporate access restrictions.
+
+**Integration**
+- Update the existing Bash launcher.
+- Update CLAUDE.md to explain how Claude should select and verify the target environment.
+- If the requested environment is ambiguous, Claude must ask me.
+- Update the Python anonymization workbook generator to explicitly select UAT and preserve its UAT-only safety check.
+
+**Testing**
+- Preserve existing automated tests.
+- Add tests for profile selection, credential isolation, missing profiles, invalid environments and environment mismatches.
+- Use synthetic or mocked data for automated tests.
+
+First inspect the current implementation and propose the architecture, affected files, migration strategy and test plan.
+
+Wait for my approval before implementing.
